@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f3ec">
+  <meta name="robots" content="noindex">
+  <title>Tu cita · AgendaYa</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module">
+    import { sb, $, esc, toast, mensajeError, fmtFechaDeInstante, fmtHora } from './comun.js';
+
+    const codigo = new URLSearchParams(location.search).get('c');
+    const caja = $('#caja');
+    const ESTADOS = {
+      reservada: 'Reservada', atendida: 'Ya fue atendida', no_vino: 'Marcada como no asistió', cancelada: 'Cancelada',
+    };
+
+    async function cargar() {
+      if (!codigo) { caja.innerHTML = '<div class="vacio">Este enlace está incompleto.</div>'; return; }
+      const { data, error } = await sb.rpc('ver_cita', { p_codigo: codigo });
+      if (error) { caja.innerHTML = `<div class="vacio">${esc(mensajeError(error))}</div>`; return; }
+      const c = data[0];
+      if (!c) { caja.innerHTML = '<div class="vacio">No encontramos esta cita. Revisa el enlace.</div>'; return; }
+
+      const futura = new Date(c.inicio) > new Date();
+      const puede = c.estado === 'reservada' && futura;
+      const reservarUrl = new URL('reservar.html', location.href);
+      reservarUrl.search = new URLSearchParams({ n: c.slug });
+
+      $('#negocio').textContent = c.negocio;
+      caja.innerHTML = `
+        <dl class="tarjeta resumen">
+          <div><dt>Cliente</dt><dd>${esc(c.cliente_nombre)}</dd></div>
+          <div><dt>Servicio</dt><dd>${esc(c.servicio ?? '—')}</dd></div>
+          <div><dt>Con</dt><dd>${esc(c.profesional)}</dd></div>
+          <div><dt>Día</dt><dd>${fmtFechaDeInstante(c.inicio)}</dd></div>
+          <div><dt>Hora</dt><dd>${fmtHora(c.inicio)}</dd></div>
+          <div><dt>Estado</dt><dd>${ESTADOS[c.estado] ?? c.estado}</dd></div>
+        </dl>
+        <div style="display:grid; gap:10px; margin-top:18px">
+          ${puede ? '<button class="boton peligro ancho" id="btn-cancelar">Cancelar mi cita</button>' :
+            (c.estado === 'reservada' ? '<p class="sub">Esta cita ya pasó.</p>' : '')}
+          <a class="boton suave ancho" href="${reservarUrl.href}">Reservar otra cita</a>
+        </div>`;
+
+      $('#btn-cancelar')?.addEventListener('click', async e => {
+        if (!confirm('¿Seguro que quieres cancelar? La hora quedará libre para otra persona.')) return;
+        e.target.disabled = true;
+        const { data: ok, error } = await sb.rpc('cancelar_cita', { p_codigo: codigo });
+        if (error) { toast(mensajeError(error), 'error'); e.target.disabled = false; return; }
+        toast(ok ? 'Cita cancelada' : 'Esta cita ya no se puede cancelar', ok ? '' : 'error');
+        cargar();
+      });
+    }
+    cargar();
+  </script>
+</head>
+<body>
+  <main class="contenedor">
+    <header class="cabecera">
+      <div><span class="marca">AgendaYa</span><h1 id="negocio">Tu cita</h1></div>
+    </header>
+    <div id="caja"><div class="cargando"></div></div>
+  </main>
+</body>
+</html>

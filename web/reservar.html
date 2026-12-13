@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f3ec">
+  <title>Reservar cita · AgendaYa</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="reservar.js"></script>
+</head>
+<body>
+  <main class="contenedor">
+    <header class="cabecera">
+      <div>
+        <span class="marca">AgendaYa</span>
+        <h1 id="negocio-nombre">&nbsp;</h1>
+      </div>
+    </header>
+
+    <div class="pasos" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <div id="cargando" class="cargando" aria-label="Cargando"></div>
+    <div id="error-general" class="vacio oculto"></div>
+
+    <!-- Paso 1: servicio -->
+    <section id="paso-1" class="oculto" aria-labelledby="t1">
+      <div class="paso-titulo"><h2 id="t1">¿Qué te vas a hacer?</h2></div>
+      <div id="servicios" class="lista"></div>
+    </section>
+
+    <!-- Paso 2: profesional, día y hora -->
+    <section id="paso-2" class="oculto" aria-labelledby="t2">
+      <div class="paso-titulo">
+        <button class="atras" data-ir="1" aria-label="Volver">←</button>
+        <div><h2 id="t2">Elige día y hora</h2><p class="sub" id="servicio-elegido"></p></div>
+      </div>
+      <div id="bloque-profesional">
+        <p class="franja-titulo">Con quién</p>
+        <div id="profesionales" class="chips" role="group" aria-label="Profesional"></div>
+      </div>
+      <p class="franja-titulo">Día</p>
+      <div id="dias" class="dias" role="group" aria-label="Día"></div>
+      <div id="horas-wrap"></div>
+    </section>
+
+    <!-- Paso 3: datos y confirmar -->
+    <section id="paso-3" class="oculto" aria-labelledby="t3">
+      <div class="paso-titulo">
+        <button class="atras" data-ir="2" aria-label="Volver">←</button>
+        <h2 id="t3">Confirma tu cita</h2>
+      </div>
+      <dl class="tarjeta resumen" id="resumen"></dl>
+      <form id="form-datos" style="margin-top:18px" novalidate>
+        <div class="campo">
+          <label for="nombre">Tu nombre</label>
+          <input id="nombre" name="nombre" autocomplete="name" required minlength="2" placeholder="Ej: Juan Pérez">
+        </div>
+        <div class="campo">
+          <label for="celular">Celular</label>
+          <input id="celular" name="celular" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="300 123 4567">
+          <span class="mini">Solo para avisarte si hay un cambio.</span>
+        </div>
+        <div class="barra-fija">
+          <button class="boton acento" id="btn-confirmar" type="submit">Reservar cita</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Listo -->
+    <section id="paso-4" class="oculto exito" aria-live="polite">
+      <div class="icono">✓</div>
+      <h2>¡Cita reservada!</h2>
+      <p class="sub" id="exito-texto"></p>
+      <div class="tarjeta" style="width:100%; text-align:left; display:grid; gap:10px">
+        <strong>¿No puedes ir?</strong>
+        <p class="sub">Guarda este enlace. Con él puedes cancelar y liberar la hora para otra persona.</p>
+        <div class="enlace-copiar">
+          <input id="enlace-cancelar" readonly aria-label="Enlace para cancelar">
+          <button class="boton chico" id="btn-copiar" type="button">Copiar</button>
+        </div>
+      </div>
+      <button class="boton suave" id="btn-otra" type="button">Reservar otra cita</button>
+    </section>
+  </main>
+</body>
+</html>

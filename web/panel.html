@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f3ec">
+  <meta name="robots" content="noindex">
+  <title>Panel · AgendaYa</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="panel.js"></script>
+</head>
+<body>
+  <main class="contenedor">
+    <div id="cargando" class="cargando"></div>
+
+    <!-- Entrar -->
+    <section id="vista-login" class="oculto">
+      <header class="cabecera"><div><span class="marca">AgendaYa</span><h1>Panel del negocio</h1></div></header>
+      <form id="form-login" class="tarjeta">
+        <div class="campo"><label for="email">Correo</label><input id="email" type="email" autocomplete="email" required></div>
+        <div class="campo"><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password" required minlength="6"></div>
+        <button class="boton ancho" type="submit">Entrar</button>
+        <button class="boton suave ancho" type="button" id="btn-registro" style="margin-top:8px">Crear cuenta nueva</button>
+      </form>
+    </section>
+
+    <!-- Crear negocio -->
+    <section id="vista-crear" class="oculto">
+      <header class="cabecera"><div><span class="marca">AgendaYa</span><h1>Crea tu negocio</h1></div>
+        <button class="boton chico suave" data-salir>Salir</button></header>
+      <form id="form-negocio" class="tarjeta">
+        <div class="campo"><label for="neg-nombre">Nombre del negocio</label><input id="neg-nombre" required placeholder="Barbería Don Pepe"></div>
+        <div class="campo"><label for="neg-slug">Enlace</label><input id="neg-slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="don-pepe">
+          <span class="mini" id="neg-slug-prev"></span></div>
+        <button class="boton acento ancho" type="submit">Crear</button>
+      </form>
+    </section>
+
+    <!-- App -->
+    <section id="vista-app" class="oculto">
+      <header class="cabecera">
+        <div><span class="marca">AgendaYa</span><h1 id="titulo-negocio"></h1></div>
+        <button class="boton chico suave" data-salir>Salir</button>
+      </header>
+
+      <div class="pestanas" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="agenda">Agenda</button>
+        <button role="tab" aria-selected="false" data-tab="config">Configurar</button>
+      </div>
+
+      <div id="tab-agenda">
+        <div class="navdia">
+          <button class="atras" id="dia-prev" aria-label="Día anterior">‹</button>
+          <h2 id="dia-titulo"></h2>
+          <button class="atras" id="dia-next" aria-label="Día siguiente">›</button>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center">
+          <div id="filtro-prof" class="chips" style="flex:1"></div>
+          <button class="boton chico suave" id="dia-hoy">Hoy</button>
+        </div>
+        <div class="resumen-dia" id="resumen-dia"></div>
+        <div class="agenda" id="agenda"></div>
+        <button class="boton acento fab" id="btn-bloquear">＋ Bloquear hora</button>
+      </div>
+
+      <div id="tab-config" class="oculto">
+        <div class="tarjeta">
+          <h3>Enlace para tus clientes</h3>
+          <p class="sub" style="margin:4px 0 10px">Ponlo en tu bio de Instagram y en el estado de WhatsApp.</p>
+          <div class="enlace-copiar"><input id="enlace-publico" readonly aria-label="Enlace público"><button class="boton chico" id="btn-copiar-publico">Copiar</button></div>
+        </div>
+
+        <div class="seccion">
+          <h2>Servicios</h2>
+          <div class="tarjeta">
+            <div id="lista-servicios"></div>
+            <form id="form-servicio" class="form-linea">
+              <input name="nombre" required placeholder="Nombre (ej. Corte)" aria-label="Nombre del servicio">
+              <div class="fila">
+                <input name="minutos" type="number" min="5" max="480" step="5" required placeholder="Minutos" aria-label="Minutos">
+                <input name="precio" type="number" min="0" step="1000" placeholder="Precio" aria-label="Precio">
+              </div>
+              <button class="boton chico" type="submit">Agregar servicio</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="seccion">
+          <h2>Profesionales</h2>
+          <div class="tarjeta">
+            <div id="lista-profesionales"></div>
+            <form id="form-profesional" class="form-linea">
+              <input name="nombre" required placeholder="Nombre (ej. Carlos)" aria-label="Nombre del profesional">
+              <button class="boton chico" type="submit">Agregar profesional</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="seccion">
+          <h2>Horario de trabajo</h2>
+          <div class="tarjeta">
+            <div class="campo"><label for="hor-prof">Profesional</label><select id="hor-prof"></select></div>
+            <div id="lista-horario"></div>
+            <form id="form-horario" class="form-linea">
+              <span class="sub">Agregar franja (puedes elegir varios días)</span>
+              <div class="chips" id="hor-dias" style="flex-wrap:wrap"></div>
+              <div class="fila">
+                <div class="campo" style="margin:0"><label for="hor-ini">Desde</label><input id="hor-ini" type="time" value="08:00" required></div>
+                <div class="campo" style="margin:0"><label for="hor-fin">Hasta</label><input id="hor-fin" type="time" value="18:00" required></div>
+              </div>
+              <span class="mini">¿Almuerzo? Crea dos franjas: 8:00–12:00 y 14:00–18:00.</span>
+              <button class="boton chico" type="submit">Agregar franja</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlg-bloquear">
+    <form id="form-bloquear" method="dialog">
+      <h2>Bloquear horas</h2>
+      <div class="campo"><label for="bl-prof">Profesional</label><select id="bl-prof"></select></div>
+      <div class="campo"><label for="bl-fecha">Día</label><input id="bl-fecha" type="date" required></div>
+      <div class="fila">
+        <div class="campo"><label for="bl-ini">Desde</label><input id="bl-ini" type="time" required></div>
+        <div class="campo"><label for="bl-fin">Hasta</label><input id="bl-fin" type="time" required></div>
+      </div>
+      <div class="campo"><label for="bl-motivo">Motivo (opcional)</label><input id="bl-motivo" placeholder="Almuerzo, diligencia…"></div>
+      <div class="dialog-botones">
+        <button class="boton suave" value="cancel" formnovalidate type="submit">Cerrar</button>
+        <button class="boton acento" value="ok" type="submit">Bloquear</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
